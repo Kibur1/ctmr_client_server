@@ -59,23 +59,11 @@ uv pip install -r pyproject.toml
 - **--model**: A simplified, path-safe name for the model (e.g., '*phi-3-mini-128k-instruct*' for '*microsoft/Phi-3.5-mini-instruct*'). Only use alphanumeric characters and hyphens (-). Avoid special characters like /, @, or spaces.
 - **--model_repo_id**: The complete repository ID from Hugging Face Hub (e.g., '*microsoft/Phi-3.5-mini-instruct*'). This should match exactly how it appears on Hugging Face, including the namespace and forward slashes.
 - **--model_type**: The type of model being served (e.g., 'text', 'ner', 'embed', 'vision-embed', 'vision', 'image'). Must match one of the supported model type keys listed in the "Currently Supported Model Types" section.
-- **semoss_id** (*OPTIONAL*): The SEMOSS Engine ID associated to the model. If you are running locally and do not have one you can omitt this argument.
 - **--host** (*OPTIONAL*): The host IP address for the server. Defaults to '0.0.0.0'. This can be omitted in most cases.
 - **--port** (*OPTIONAL*): The port number for the server. Defaults to '8888'. This can be omitted in most cases.
 - **--local_files** (*OPTIONAL*): A flag indicating that model files should be loaded from the project's root directory rather than from a Docker volume location. When this flag is used, the server expects model files to be present in the local model_files directory at the root instead of looking for them in mounted volumes. Useful for local development and testing.
 - **--no_redis** (*OPTIONAL RECOMMENDED*): A flag to disable Redis deployment status updates. When running the server locally without Redis infrastructure, use this flag to prevent the server from attempting to connect to and update Redis with deployment status information. This is typically used during local development and testing scenarios where Redis is not available or needed.
 
-
-## Running the Server Locally
-The following are example commands for running the server locally (*not in a Docker container*) and should be executed at the root of the project.
-- EX: Running the Nomic Text Embedding model locally with the model files stored in the `model_files` directory.
-```bash
-python server/main.py --model nomic-ai-nomic-embed-text-v1-5 --model_repo_id nomic-ai/nomic-embed-text-v1.5 --model_type embed --semoss_id 2aa0e4bf-08d5-452e-aa75-dd417f8ae610 --local_files --no_redis
-```
-- EX: Running the GLiNER NER model locally with the model files stored in the `model_files` directory. Note how we did not include the `--no_redis` flag, so this would assume you have a Redis instance running locally.
-```bash
-python server/main.py --model gliner-multi-v2-1 --model_repo_id urchade/gliner_multi-v2.1 --model_type ner --semoss_id abd20c47-2ce7-45ef-a10a-572150a3b0d6 --local_files
-```
 
 ### Device Configuration
 When the `model_device` flag isn't specified the server automatically selects the best available device:
@@ -145,11 +133,7 @@ docker run -p 8888:8888 -e MODEL=gliner-multi-v2-1 -e MODEL_REPO_ID=urchade/glin
 - `http://127.0.0.1:8888/redoc` for ReDoc documentation.
 
 ## Endpoints
-- `/api/chat/completions` - An OpenAI API compatible endpoint for chat completions (text models).
-
-- `/api/embeddings` - An OpenAI API compatible endpoint for text embeddings.
-
-- `/api/generate` - A generic endpoint for generations from models not natively supported by the OpenAI API. IE: NER models.
+- `api/ccta/analyze` - An OpenAI-compatible endpoint for CCTA image segmentation inference.
 
 - `/api/health` - Health check endpoint.
 
@@ -169,7 +153,6 @@ Each deployment maintains a Redis hash using the SEMOSS Engine ID as the key, wi
 - `model_repo_id`: The complete HuggingFace repository ID
 - `model_type`: The type of model being served (text, ner, embed, etc.)
 - `model_device`: Controls the hardware device used for model setup
-- `semoss_id`: The unique SEMOSS Engine ID associated with the deployment
 - `address`: The IP address and port where the model is accessible
 - `start_time`: Timestamp when the deployment was initiated
 - `last_request`: Timestamp of the most recent generation request
